@@ -1,0 +1,54 @@
+# put here your custom config value
+menu "Example Configuration"
+config ESP_WIFI_SSID
+    string "WiFi SSID"
+    default "myssid"
+    help
+	SSID (network name) for the example to connect to.
+
+config ESP_WIFI_PASSWORD
+    string "WiFi Password"
+    default "mypassword"
+    help
+	WiFi password (WPA or WPA2) for the example to use.
+endmenu
+
+menu "SIGA/ALTO Display"
+
+choice SIGA_ALTO_INPUT
+    prompt "Input"
+    default SIGA_ALTO_INPUT_INTERLOCK
+    help
+        What drives the display. Chosen at build time only; nothing at run
+        time can change it.
+
+config SIGA_ALTO_INPUT_INTERLOCK
+    bool "Interlock contacts (SIGA and ALTO)"
+    help
+        The front shows SIGA while the interlock's SIGA contact alone is
+        closed and ALTO while its ALTO contact alone is closed. The rear
+        shows the opposite word.
+
+config SIGA_ALTO_INPUT_BUTTON
+    bool "Push button on IN1"
+    help
+        One simple momentary push button (normally open) between +12 V and
+        IN1, where the SIGA contact goes. IN2 is not used. Both faces start
+        on ALTO. The first press shows front SIGA and rear ALTO, and each
+        later press swaps the faces. A press held for 5 s, or the button's
+        wires shorted together, shows FALLA until it is released, then ALTO
+        on both faces. A cut cable reads as a released button, so the faces
+        keep their last state.
+
+endchoice
+
+config SIGA_ALTO_ENABLE_DEMOS
+    bool "Enable bench demonstration modes"
+    depends on SIGA_ALTO_INPUT_INTERLOCK
+    default n
+    help
+        Enable BOOT mode selection for isolated bench demos. Timed modes can
+        show SIGA independently of the interlock contacts. Leave disabled for
+        normal operation, which always follows the contacts with moving text.
+
+endmenu
